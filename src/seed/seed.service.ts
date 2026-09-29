@@ -2,15 +2,26 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { roles, usuarios, pantallas, permisos } from '../seed/data/inicio';
+import {
+  roles,
+  usuarios,
+  pantallas,
+  permisos,
+  plazas,
+  locales,
+  localesAdjuntos,
+} from '../seed/data/inicio';
 import { RolesService } from './../roles/roles.service';
 import { PantallasService } from './../pantallas/pantallas.service';
 import { PermisosService } from './../permisos/permisos.service';
 import { UsuarioService } from '../usuario/usuario.service';
+import { PlazasService } from '../plazas/plazas.service';
+import { LocalService } from '../local/local.service';
 import { Rol } from '../roles/entities/role.entity';
 import { Usuario } from '../usuario/entity/usuario.entity';
 import { Pantalla } from '../pantallas/entities/pantalla.entity';
 import { Permiso } from '../permisos/entities/permiso.entity';
+import { LocalAdjunto } from '../local/entity/local-adjuntos.entity';
 
 @Injectable()
 export class SeedService {
@@ -19,6 +30,8 @@ export class SeedService {
     private readonly pantallasService: PantallasService,
     private readonly permisosService: PermisosService,
     private readonly usuariosService: UsuarioService,
+    private readonly plazasService: PlazasService,
+    private readonly localesService: LocalService,
 
     @InjectRepository(Rol)
     private readonly rolRepository: Repository<Rol>,
@@ -31,6 +44,9 @@ export class SeedService {
 
     @InjectRepository(Permiso)
     private readonly permisoRepository: Repository<Permiso>,
+
+    @InjectRepository(LocalAdjunto)
+    private readonly localAdjuntoRepository: Repository<LocalAdjunto>,
   ) {}
 
   async executeSeed() {
@@ -41,7 +57,7 @@ export class SeedService {
   private async insertSeed() {
     console.log('--- Limpiando Base de Datos y Reiniciando Secuencias ---');
     await this.rolRepository.manager.query(
-      'TRUNCATE TABLE permisos, perfil, usuarios, pantallas, roles RESTART IDENTITY CASCADE;',
+      'TRUNCATE TABLE permisos, perfil, usuarios, pantallas, roles, locales_adjuntos, locales, plazas RESTART IDENTITY CASCADE;',
     );
 
     const rolesData = roles;
@@ -72,6 +88,8 @@ export class SeedService {
     }
 
     console.log('--- Insertando Usuarios ---');
+    let adminId = 1;
+    let isFirstUser = true;
     for (const usuario of usuarios) {
       const actualRolId = roleIdMap[usuario.rolId] || usuario.rolId;
       const usuarioToCreate = {
@@ -80,7 +98,58 @@ export class SeedService {
       };
 
       console.log('Creando usuario:', usuario.nombreUsuario);
-      await this.usuariosService.createUser(usuarioToCreate);
+      const dbUsuario = await this.usuariosService.createUser(usuarioToCreate);
+      if (isFirstUser) {
+        adminId = dbUsuario.id;
+        isFirstUser = false;
+      }
+    }
+
+    console.log('--- Insertando Plazas ---');
+    const plazaIdMap: Record<number, number> = {};
+    for (let i = 0; i < plazas.length; i++) {
+      const plaza = plazas[i];
+      console.log('Creando plaza:', plaza.nombre);
+      const dbPlaza = await this.plazasService.create(adminId, plaza);
+      plazaIdMap[i + 1] = dbPlaza.id;
+    }
+
+    console.log('--- Insertando Locales ---');
+    const localIdMap: Record<number, number> = {};
+    for (let i = 0; i < locales.length; i++) {
+      const { plazaIndex, ...localData } = locales[i];
+      const plazaId = plazaIdMap[plazaIndex];
+      if (!plazaId) {
+        throw new Error(
+          `Seed de locales: plazaIndex ${plazaIndex} no existe para el local '${localData.nombre}'.`,
+        );
+      }
+      console.log('Creando local:', localData.nombre);
+      const dbLocal = await this.localesService.create(adminId, {
+        ...localData,
+        plazaId,
+      });
+      localIdMap[i + 1] = dbLocal.id;
+    }
+
+    console.log('--- Insertando Adjuntos de Locales ---');
+    for (const adjunto of localesAdjuntos) {
+      const localId = localIdMap[adjunto.localIndex];
+      if (!localId) {
+        throw new Error(
+          `Seed de adjuntos: localIndex ${adjunto.localIndex} no existe.`,
+        );
+      }
+      const nuevoAdjunto = this.localAdjuntoRepository.create({
+        tipoDocumento: adjunto.tipoDocumento,
+        ruta: adjunto.ruta,
+        fechaVencimiento: adjunto.fechaVencimiento
+          ? new Date(adjunto.fechaVencimiento)
+          : undefined,
+        local: { id: localId },
+        usuario: { id: adminId },
+      });
+      await this.localAdjuntoRepository.save(nuevoAdjunto);
     }
 
     console.log('--- Insertando Permisos ---');

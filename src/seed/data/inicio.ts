@@ -1,3 +1,6 @@
+import { LocalStatus } from 'src/local/enum/status-enum';
+import { LocalFileType } from 'src/local/enum/file-types-enum';
+
 interface SeedRoles {
   descripcion: string;
 }
@@ -44,6 +47,38 @@ export interface SeedPermisoFull {
   usuarioId: number;
   rolId: number;
   pantallas: SeedPermisos[];
+}
+
+export interface SeedPlaza {
+  nombre: string;
+  calle: string;
+  colonia: string;
+  estado: string;
+  ciudad: string;
+  telefono: string;
+  cp: string;
+  numeroLocales: number;
+  fechaInauguracion: string;
+}
+
+export interface SeedLocal {
+  nombre: string;
+  codigo: string;
+  descripcion: string;
+  estatus: LocalStatus;
+  costo: number;
+  superficie: number;
+  piso: number;
+  observaciones: string;
+  amenidades?: Record<string, any>;
+  plazaIndex: number;
+}
+
+export interface SeedLocalAdjunto {
+  localIndex: number;
+  tipoDocumento: LocalFileType;
+  ruta: string;
+  fechaVencimiento?: string;
 }
 
 export const roles: SeedRoles[] = [
@@ -614,5 +649,167 @@ export const permisos: SeedPermisoFull[] = [
         reportes: true,
       },
     ],
+  },
+];
+
+export const plazas: SeedPlaza[] = [
+  {
+    nombre: 'Plaza Aura Ixtapaluca',
+    calle: 'Av. Cuauhtémoc #123',
+    colonia: 'Santa Bárbara',
+    estado: 'Estado de México',
+    ciudad: 'Ixtapaluca',
+    telefono: '5555864312',
+    cp: '56530',
+    numeroLocales: 12,
+    fechaInauguracion: '2022-06-15',
+  },
+];
+
+export const locales: SeedLocal[] = [
+  {
+    nombre: 'Café Aroma',
+    codigo: 'A-101',
+    descripcion: 'Cafetería de especialidad con barra de métodos artesanales',
+    estatus: LocalStatus.DISPONIBLE,
+    costo: 18500,
+    superficie: 65.5,
+    piso: 1,
+    observaciones: 'Cuenta con salida directa al patio central',
+    amenidades: {
+      terraza: true,
+      aireAcondicionado: true,
+      accesibilidad: true,
+      instalacionesElectricas: true,
+      instalacionesDeAgua: true,
+    },
+    plazaIndex: 1,
+  },
+  {
+    nombre: 'Farmacia Vida',
+    codigo: 'B-102',
+    descripcion: 'Farmacia con consultorio médico anexo',
+    estatus: LocalStatus.DISPONIBLE,
+    costo: 22000,
+    superficie: 80,
+    piso: 1,
+    observaciones: 'Requiere permiso sanitario vigente para operar',
+    amenidades: {
+      aireAcondicionado: true,
+      zonaDeDescarga: true,
+      accesibilidad: true,
+      instalacionesElectricas: true,
+      instalacionesDeAgua: true,
+    },
+    plazaIndex: 1,
+  },
+  {
+    nombre: 'Restaurante El Sazón',
+    codigo: 'C-201',
+    descripcion:
+      'Restaurante de comida mexicana con capacidad para 80 comensales',
+    estatus: LocalStatus.MANTENIMIENTO,
+    costo: 35000,
+    superficie: 150.75,
+    piso: 2,
+    observaciones: 'En remodelación de cocina hasta nuevo aviso',
+    amenidades: {
+      terraza: true,
+      vistaAlPatio: true,
+      zonaDeDescarga: true,
+      instalacionesDeGas: true,
+      instalacionesElectricas: true,
+      instalacionesDeAgua: true,
+    },
+    plazaIndex: 1,
+  },
+  {
+    nombre: 'Moda Urbana',
+    codigo: 'D-202',
+    descripcion: 'Tienda de ropa juvenil y accesorios',
+    estatus: LocalStatus.DISPONIBLE,
+    costo: 28000,
+    superficie: 110,
+    piso: 2,
+    observaciones: 'Local esquinero con doble aparador',
+    amenidades: {
+      aireAcondicionado: true,
+      vistaAlPatio: true,
+      accesibilidad: true,
+      instalacionesElectricas: true,
+    },
+    plazaIndex: 1,
+  },
+  {
+    nombre: 'Librería El Faro',
+    codigo: 'E-301',
+    descripcion: 'Librería y papelería con sala de lectura infantil',
+    estatus: LocalStatus.DISPONIBLE,
+    costo: 15000,
+    superficie: 55,
+    piso: 3,
+    observaciones: 'Ideal para actividades culturales los fines de semana',
+    amenidades: {
+      aireAcondicionado: true,
+      accesibilidad: true,
+      instalacionesElectricas: true,
+    },
+    plazaIndex: 1,
+  },
+];
+
+export const localesAdjuntos: SeedLocalAdjunto[] = [
+  {
+    localIndex: 1,
+    tipoDocumento: LocalFileType.INE,
+    ruta: '/uploads/locales-adjuntos/seed/ine-cafe-aroma.pdf',
+  },
+  {
+    localIndex: 1,
+    tipoDocumento: LocalFileType.PLANO_CONSTRUCCION,
+    ruta: '/uploads/locales-adjuntos/seed/plano-cafe-aroma.pdf',
+  },
+  {
+    localIndex: 2,
+    tipoDocumento: LocalFileType.RFC,
+    ruta: '/uploads/locales-adjuntos/seed/rfc-farmacia-vida.pdf',
+  },
+  {
+    localIndex: 2,
+    tipoDocumento: LocalFileType.PERMISO_OPERACION,
+    ruta: '/uploads/locales-adjuntos/seed/permiso-farmacia-vida.pdf',
+    fechaVencimiento: '2026-12-31',
+  },
+  {
+    localIndex: 3,
+    tipoDocumento: LocalFileType.PLANO_CONSTRUCCION,
+    ruta: '/uploads/locales-adjuntos/seed/plano-el-sazon.pdf',
+  },
+  {
+    localIndex: 3,
+    tipoDocumento: LocalFileType.IMAGEN_DEMOSTRACION,
+    ruta: '/uploads/locales-adjuntos/seed/fachada-el-sazon.jpg',
+  },
+  {
+    localIndex: 4,
+    tipoDocumento: LocalFileType.INE,
+    ruta: '/uploads/locales-adjuntos/seed/ine-moda-urbana.pdf',
+  },
+  {
+    localIndex: 4,
+    tipoDocumento: LocalFileType.RECIBO_LUZ,
+    ruta: '/uploads/locales-adjuntos/seed/luz-moda-urbana.pdf',
+    fechaVencimiento: '2026-11-30',
+  },
+  {
+    localIndex: 5,
+    tipoDocumento: LocalFileType.CURP,
+    ruta: '/uploads/locales-adjuntos/seed/curp-libreria-faro.pdf',
+  },
+  {
+    localIndex: 5,
+    tipoDocumento: LocalFileType.RECIBO_AGUA,
+    ruta: '/uploads/locales-adjuntos/seed/agua-libreria-faro.pdf',
+    fechaVencimiento: '2026-10-31',
   },
 ];

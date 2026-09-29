@@ -8,5 +8,6 @@ import { Plaza } from './entities/plaza.entity';
   imports: [TypeOrmModule.forFeature([Plaza])],
   controllers: [PlazasController],
   providers: [PlazasService],
+  exports: [PlazasService],
 })
 export class PlazasModule {}
