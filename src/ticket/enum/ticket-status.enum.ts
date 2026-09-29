@@ -1,0 +1,7 @@
+export enum TicketStatus {
+  ABIERTO = 'ABIERTO',
+  EN_PROGRESO = 'EN PROGRESO',
+  CANCELADO = 'CANCELADO',
+  RESUELTO = 'RESUELTO',
+  CERRADO = 'CERRADO',
+}

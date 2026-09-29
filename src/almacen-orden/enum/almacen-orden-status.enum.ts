@@ -1,0 +1,6 @@
+export enum AlmacenOrdenStatus {
+  PENDIENTE = 'PENDIENTE',
+  AUTORIZADA = 'AUTORIZADA',
+  CANCELADA = 'CANCELADA',
+  RECHAZADA = 'RECHAZADA',
+}

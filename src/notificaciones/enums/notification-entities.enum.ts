@@ -1,0 +1,8 @@
+export enum NotificationEntities {
+  TICKETS = 'TICKETS',
+  LOCALES = 'LOCALES',
+  PLAZAS = 'PLAZAS',
+  DOCUMENTOS = 'DOCUMENTOS',
+  CONTRATOS = 'CONTRATOS',
+  INVENTARIO = 'INVENTARIO',
+}
