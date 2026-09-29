@@ -81,6 +81,14 @@ export interface SeedLocalAdjunto {
   fechaVencimiento?: string;
 }
 
+export interface SeedContrato {
+  localIndex: number;
+  usuarioIndex: number;
+  folio: string;
+  fechaInicio: string;
+  fechaTermino: string;
+}
+
 export const roles: SeedRoles[] = [
   {
     descripcion: 'AdministraGOD',
@@ -96,6 +104,9 @@ export const roles: SeedRoles[] = [
   },
   {
     descripcion: 'bot-notificaciones',
+  },
+  {
+    descripcion: 'Visita',
   },
 ];
 
@@ -256,6 +267,21 @@ export const usuarios: SeedUsuarios[] = [
       nombre: 'Sistema',
       apellidoPaterno: 'Sistema',
       apellidoMaterno: 'Sistema',
+      genero: 'M',
+      fechaNacimiento: '1990-01-01',
+    },
+  },
+  {
+    nombreUsuario: 'visita',
+    correo: 'visita@ticsa.mx',
+    contrasena: '12345',
+    rolId: 6,
+    rfc: 'VIVI900101ABC',
+    telefono: '5555001122',
+    perfil: {
+      nombre: 'Usuario',
+      apellidoPaterno: 'Visita',
+      apellidoMaterno: 'Demo',
       genero: 'M',
       fechaNacimiento: '1990-01-01',
     },
@@ -650,6 +676,23 @@ export const permisos: SeedPermisoFull[] = [
       },
     ],
   },
+  {
+    // Rol Visita (solo lectura): todo excepto Usuarios(12), Roles(13),
+    // Bitácora(16), Pantallas(18) y Permisos(19).
+    rolId: 6,
+    usuarioId: 1,
+    pantallas: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 17].map(
+      (pantallaId) => ({
+        pantallaId,
+        ver: true,
+        crear: false,
+        editar: false,
+        eliminar: false,
+        adjuntos: false,
+        reportes: false,
+      }),
+    ),
+  },
 ];
 
 export const plazas: SeedPlaza[] = [
@@ -811,5 +854,43 @@ export const localesAdjuntos: SeedLocalAdjunto[] = [
     tipoDocumento: LocalFileType.RECIBO_AGUA,
     ruta: '/uploads/locales-adjuntos/seed/agua-libreria-faro.pdf',
     fechaVencimiento: '2026-10-31',
+  },
+];
+
+export const contratos: SeedContrato[] = [
+  {
+    localIndex: 1,
+    usuarioIndex: 3,
+    folio: 'A-101-2026-2028',
+    fechaInicio: '2026-01-15',
+    fechaTermino: '2028-01-14',
+  },
+  {
+    localIndex: 2,
+    usuarioIndex: 3,
+    folio: 'B-102-2026-2028',
+    fechaInicio: '2026-01-15',
+    fechaTermino: '2028-01-14',
+  },
+  {
+    localIndex: 3,
+    usuarioIndex: 3,
+    folio: 'C-201-2026-2028',
+    fechaInicio: '2026-01-15',
+    fechaTermino: '2028-01-14',
+  },
+  {
+    localIndex: 4,
+    usuarioIndex: 3,
+    folio: 'D-202-2026-2028',
+    fechaInicio: '2026-01-15',
+    fechaTermino: '2028-01-14',
+  },
+  {
+    localIndex: 5,
+    usuarioIndex: 3,
+    folio: 'E-301-2026-2028',
+    fechaInicio: '2026-01-15',
+    fechaTermino: '2028-01-14',
   },
 ];

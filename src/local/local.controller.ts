@@ -47,7 +47,12 @@ import { DropdownFillerResponseDto } from 'src/common/dtos/dropdown-filler-respo
 import { LocalMapDataResponseDto } from './dto/response/local-map-data-response.dto';
 import { IBaseController } from 'src/common/interfaces/base-controller.interface';
 
-@Roles(RolesEnum.ADMINGOD, RolesEnum.ADMINISTRADOR, RolesEnum.LOCATARIO)
+@Roles(
+  RolesEnum.ADMINGOD,
+  RolesEnum.ADMINISTRADOR,
+  RolesEnum.LOCATARIO,
+  RolesEnum.VISITA,
+)
 @CommonDecorators('Locales', AuthGuard, RolesGuard)
 @Controller('locales')
 export class LocalController implements IBaseController<

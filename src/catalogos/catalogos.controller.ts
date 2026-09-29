@@ -18,7 +18,12 @@ import { AlmacenOrdenStatus } from 'src/almacen-orden/enum/almacen-orden-status.
 import { Mantenimiento } from 'src/mantenimientos/entities/mantenimiento.entity';
 import { MantenimientoFrecuencia } from 'src/mantenimientos/enum/mantenimiento-frecuencia.enum';
 
-@Roles(RolesEnum.ADMINGOD, RolesEnum.ADMINISTRADOR, RolesEnum.LOCATARIO)
+@Roles(
+  RolesEnum.ADMINGOD,
+  RolesEnum.ADMINISTRADOR,
+  RolesEnum.LOCATARIO,
+  RolesEnum.VISITA,
+)
 @CommonDecorators('Catalogos', AuthGuard, RolesGuard)
 @Controller('catalogos')
 export class CatalogosController {

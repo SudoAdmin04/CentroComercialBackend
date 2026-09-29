@@ -10,6 +10,7 @@ import {
   plazas,
   locales,
   localesAdjuntos,
+  contratos,
 } from '../seed/data/inicio';
 import { RolesService } from './../roles/roles.service';
 import { PantallasService } from './../pantallas/pantallas.service';
@@ -22,6 +23,7 @@ import { Usuario } from '../usuario/entity/usuario.entity';
 import { Pantalla } from '../pantallas/entities/pantalla.entity';
 import { Permiso } from '../permisos/entities/permiso.entity';
 import { LocalAdjunto } from '../local/entity/local-adjuntos.entity';
+import { Contrato } from '../contrato/entity/contrato.entity';
 
 @Injectable()
 export class SeedService {
@@ -47,6 +49,9 @@ export class SeedService {
 
     @InjectRepository(LocalAdjunto)
     private readonly localAdjuntoRepository: Repository<LocalAdjunto>,
+
+    @InjectRepository(Contrato)
+    private readonly contratoRepository: Repository<Contrato>,
   ) {}
 
   async executeSeed() {
@@ -57,7 +62,7 @@ export class SeedService {
   private async insertSeed() {
     console.log('--- Limpiando Base de Datos y Reiniciando Secuencias ---');
     await this.rolRepository.manager.query(
-      'TRUNCATE TABLE permisos, perfil, usuarios, pantallas, roles, locales_adjuntos, locales, plazas RESTART IDENTITY CASCADE;',
+      'TRUNCATE TABLE permisos, perfil, usuarios, pantallas, roles, locales_adjuntos, locales, plazas, contrato_locatarios, contratos RESTART IDENTITY CASCADE;',
     );
 
     const rolesData = roles;
@@ -88,9 +93,10 @@ export class SeedService {
     }
 
     console.log('--- Insertando Usuarios ---');
+    const userIdMap: Record<number, number> = {};
     let adminId = 1;
-    let isFirstUser = true;
-    for (const usuario of usuarios) {
+    for (let i = 0; i < usuarios.length; i++) {
+      const usuario = usuarios[i];
       const actualRolId = roleIdMap[usuario.rolId] || usuario.rolId;
       const usuarioToCreate = {
         ...usuario,
@@ -99,9 +105,9 @@ export class SeedService {
 
       console.log('Creando usuario:', usuario.nombreUsuario);
       const dbUsuario = await this.usuariosService.createUser(usuarioToCreate);
-      if (isFirstUser) {
+      userIdMap[i + 1] = dbUsuario.id;
+      if (i === 0) {
         adminId = dbUsuario.id;
-        isFirstUser = false;
       }
     }
 
@@ -150,6 +156,32 @@ export class SeedService {
         usuario: { id: adminId },
       });
       await this.localAdjuntoRepository.save(nuevoAdjunto);
+    }
+
+    console.log('--- Insertando Contratos ---');
+    for (const contrato of contratos) {
+      const localId = localIdMap[contrato.localIndex];
+      const locatarioId = userIdMap[contrato.usuarioIndex];
+      if (!localId) {
+        throw new Error(
+          `Seed de contratos: localIndex ${contrato.localIndex} no existe.`,
+        );
+      }
+      if (!locatarioId) {
+        throw new Error(
+          `Seed de contratos: usuarioIndex ${contrato.usuarioIndex} no existe.`,
+        );
+      }
+      console.log('Creando contrato:', contrato.folio);
+      const nuevoContrato = this.contratoRepository.create({
+        folio: contrato.folio,
+        fechaInicio: new Date(contrato.fechaInicio),
+        fechaTermino: new Date(contrato.fechaTermino),
+        local: { id: localId },
+        locatarios: [{ id: locatarioId }],
+        usuario: { id: adminId },
+      });
+      await this.contratoRepository.save(nuevoContrato);
     }
 
     console.log('--- Insertando Permisos ---');

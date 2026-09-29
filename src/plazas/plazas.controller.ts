@@ -33,7 +33,7 @@ import { TransformResponse } from 'src/common/dtos/base-responses.dto';
 import { Transform } from 'class-transformer';
 import { UpdateStatusRequestDto } from 'src/common/dtos/update-status-request.dto';
 
-@Roles(RolesEnum.ADMINISTRADOR, RolesEnum.ADMINGOD)
+@Roles(RolesEnum.ADMINISTRADOR, RolesEnum.ADMINGOD, RolesEnum.VISITA)
 @CommonDecorators('Plazas', AuthGuard, RolesGuard)
 @Controller('plazas')
 export class PlazasController {
